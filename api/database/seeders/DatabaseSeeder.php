@@ -15,11 +15,24 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Fake local-development accounts only. All use the factory's default password: "password".
+        // The factory sets "role" directly, which is why role doesn't need to be mass-assignable.
+        User::factory()->create([
+            'name'  => 'Admin User',
+            'email' => 'admin@example.com',
+            'role'  => User::ROLE_ADMIN,
+        ]);
 
         User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'name'  => 'Dr. Sam Rivera',
+            'email' => 'physician@example.com',
+            'role'  => User::ROLE_PHYSICIAN,
+        ]);
+
+        User::factory()->create([
+            'name'  => 'Pat Patient',
+            'email' => 'patient@example.com',
+            'role'  => User::ROLE_PATIENT,
         ]);
     }
 }

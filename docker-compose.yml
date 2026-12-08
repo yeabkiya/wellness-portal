@@ -1,0 +1,18 @@
+# Describes the containers our project needs.
+# For now it's just a MySQL database.
+services:
+  db:
+    image: mysql:8.4            # the MySQL version to run
+    container_name: wellness-db # a friendly name for the container
+    environment:
+      MYSQL_DATABASE: wellness            # database created automatically
+      MYSQL_USER: wellness_user           # app login (local dev only)
+      MYSQL_PASSWORD: secret              # fake local password, never use in production
+      MYSQL_ROOT_PASSWORD: rootsecret     # fake local admin password
+    ports:
+      - "3307:3306"             # use 3307 on your Mac so it won't clash with any MySQL you have installed
+    volumes:
+      - db_data:/var/lib/mysql  # keeps your data when the container restarts
+
+volumes:
+  db_data:

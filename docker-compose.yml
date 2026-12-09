@@ -1,18 +1,35 @@
-# Describes the containers our project needs.
-# For now it's just a MySQL database.
 services:
   db:
-    image: mysql:8.4            # the MySQL version to run
-    container_name: wellness-db # a friendly name for the container
+    image: mysql:8.4
+    container_name: wellness-db
     environment:
-      MYSQL_DATABASE: wellness            # database created automatically
-      MYSQL_USER: wellness_user           # app login (local dev only)
-      MYSQL_PASSWORD: secret              # fake local password, never use in production
-      MYSQL_ROOT_PASSWORD: rootsecret     # fake local admin password
+      MYSQL_DATABASE: wellness
+      MYSQL_USER: wellness_user
+      MYSQL_PASSWORD: secret              # fake local password
+      MYSQL_ROOT_PASSWORD: rootsecret     # fake local password
     ports:
-      - "3307:3306"             # use 3307 on your Mac so it won't clash with any MySQL you have installed
+      - "3307:3306"
     volumes:
-      - db_data:/var/lib/mysql  # keeps your data when the container restarts
+      - db_data:/var/lib/mysql
+    healthcheck:                          # lets the API wait until MySQL is truly ready
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootsecret"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./api                          # build the image from api/Dockerfile
+    container_name: wellness-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./api/.env                        # reuse your local settings (APP_KEY etc.) at runtime
+    environment:
+      DB_HOST: db                         # inside Docker, the database is reached by service name
+      DB_PORT: "3306"                     # and on MySQL's internal port, not 3307
+    depends_on:
+      db:
+        condition: service_healthy        # don't start the API until MySQL is ready
 
 volumes:
   db_data:

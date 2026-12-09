@@ -1,0 +1,6 @@
+# Keep secrets and bulky folders out of the image
+.env
+vendor
+node_modules
+storage/logs/*
+.git

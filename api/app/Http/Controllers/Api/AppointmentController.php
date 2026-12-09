@@ -80,4 +80,13 @@ class AppointmentController extends Controller
 
         return response()->json($appointment);
     }
+
+    // Returns the list of physicians for the booking dropdown.
+    // Only id and name are exposed, never emails or anything private.
+    public function physicians(): JsonResponse
+    {
+        return response()->json(
+            User::where('role', User::ROLE_PHYSICIAN)->orderBy('name')->get(['id', 'name'])
+        );
+    }
 }

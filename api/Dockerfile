@@ -11,7 +11,7 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app
 
-# Copy the project in, then install only production dependencies
+# Copy the project in, thesn install only production dependencies
 COPY . .
 RUN composer install --no-dev --optimize-autoloader --no-interaction
 

@@ -142,4 +142,21 @@ class AppointmentTest extends TestCase
         // The appointment must be unchanged
         $this->assertDatabaseHas('appointments', ['id' => $appointment->id, 'status' => 'scheduled']);
     }
+
+    public function test_physician_list_contains_only_physicians(): void
+    {
+        $doctor = $this->physician();
+        User::factory()->create();   // a patient, who must not appear in the list
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->getJson('/api/physicians')
+            ->assertOk()
+            ->assertJsonCount(1)
+            ->assertJsonPath('0.id', $doctor->id);
+    }
+
+    public function test_physician_list_requires_login(): void
+    {
+        $this->getJson('/api/physicians')->assertUnauthorized();
+    }
 }

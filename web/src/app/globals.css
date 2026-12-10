@@ -1,26 +1,49 @@
 @import "tailwindcss";
 
+/* One place for all the app's colors. Change these and every page updates. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --background: #f1f7f8;
+  --foreground: #0f172a;
+  --surface: #ffffff;      /* cards */
+  --line: #dbe5ea;         /* borders */
+  --muted: #5b7080;        /* secondary text */
+  --accent: #0d9488;       /* teal, the brand color */
+  --accent-hover: #0f766e;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #07131a;
+    --foreground: #e6f1f5;
+    --surface: #0f2029;
+    --line: #1e3a47;
+    --muted: #8fa7b3;
+    --accent: #14b8a6;
+    --accent-hover: #2dd4bf;
   }
 }
 
+/* This makes the colors usable as Tailwind classes: bg-surface, border-line, text-muted, bg-accent... */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
 body {
-  background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  /* Two soft glows (teal top-left, blue top-right) over the base color.
+     "fixed" keeps the gradient in place while the page scrolls. */
+  background:
+    radial-gradient(900px 500px at 5% -10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent),
+    radial-gradient(800px 450px at 100% 0%, color-mix(in srgb, #3b82f6 16%, transparent), transparent),
+    var(--background);
+  background-attachment: fixed;
 }

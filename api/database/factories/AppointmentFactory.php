@@ -22,7 +22,17 @@ class AppointmentFactory extends Factory
             'patient_id'   => User::factory(),
             'physician_id' => User::factory()->state(['role' => User::ROLE_PHYSICIAN]),
             'scheduled_at' => fake()->dateTimeBetween('+1 day', '+30 days'),
-            'reason'       => fake()->sentence(3),
+            'reason' => fake()->randomElement([
+                'Annual physical',
+                'Follow-up visit',
+                'Flu symptoms',
+                'Blood pressure check',
+                'Back pain consultation',
+                'Vaccination',
+                'Lab results review',
+                'Allergy consultation',
+                'Wellness check-in',
+            ]),
             'status'       => 'scheduled',
         ];
     }

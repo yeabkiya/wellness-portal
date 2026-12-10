@@ -2,8 +2,17 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import Header from '@/components/Header';
 import { ApiError, apiFetch, clearToken, getToken, type Appointment, type User } from '@/lib/api';
+
+// Small colored label for an appointment's status.
+function StatusBadge({ status }: { status: Appointment['status'] }) {
+  const styles =
+    status === 'scheduled'
+      ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100'
+      : 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200';
+  return <span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${styles}`}>{status}</span>;
+}
 
 export default function AppointmentsPage() {
   const router = useRouter();
@@ -43,6 +52,7 @@ export default function AppointmentsPage() {
 
   async function handleCancel(id: number) {
     if (!window.confirm('Cancel this appointment?')) return;
+    setError(''); // clear any old error before trying again
     try {
       await apiFetch(`/appointments/${id}/cancel`, { method: 'PATCH' });
       await load(); // refresh the list
@@ -51,52 +61,31 @@ export default function AppointmentsPage() {
     }
   }
 
-  async function handleLogout() {
-    try {
-      await apiFetch('/logout', { method: 'POST' }); // invalidates the token on the server
-    } finally {
-      clearToken();
-      router.replace('/login');
-    }
-  }
-
   return (
     <main className="mx-auto max-w-2xl p-6">
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">Appointments</h1>
-          {user && (
-            <p className="text-sm opacity-70">
-              {user.name} ({user.role})
-            </p>
-          )}
-        </div>
-        <div className="flex gap-2">
-          {user?.role === 'patient' && (
-            <Link href="/appointments/new" className="rounded bg-blue-600 px-3 py-1 text-sm text-white">
-              Book appointment
-            </Link>
-          )}
-          <button onClick={handleLogout} className="rounded border px-3 py-1 text-sm">
-            Log out
-          </button>
-        </div>
-      </div>
+      <Header title="Appointments" user={user} />
 
       {loading && <p>Loading...</p>}
-      {error && <p className="text-red-500">{error}</p>}
+      {error && <p className="mb-3 text-red-500">{error}</p>}
       {!loading && !error && appointments.length === 0 && <p>No appointments yet.</p>}
 
       <ul className="space-y-3">
         {appointments.map((a) => (
-          <li key={a.id} className="flex items-start justify-between rounded border p-4">
+          <li
+            key={a.id}
+            // Canceled appointments are dimmed so the active ones stand out
+            className={`flex items-start justify-between rounded border p-4 ${
+              a.status === 'cancelled' ? 'opacity-60' : ''
+            }`}
+          >
             <div>
               <p className="font-medium">{new Date(a.scheduled_at).toLocaleString()}</p>
               <p className="text-sm">
-                {a.patient?.name} with Dr. {a.physician?.name}
+                {a.patient?.name} with {a.physician?.name}
               </p>
-              <p className="text-sm opacity-70">
-                {a.reason ?? 'No reason given'} ({a.status})
+              <p className="mt-1 flex items-center gap-2 text-sm">
+                <StatusBadge status={a.status} />
+                <span className="opacity-70">{a.reason ?? 'No reason given'}</span>
               </p>
             </div>
             {a.status === 'scheduled' && (

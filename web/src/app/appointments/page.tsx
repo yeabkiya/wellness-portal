@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import Header from '@/components/Header';
 import { ApiError, apiFetch, clearToken, getToken, type Appointment, type User } from '@/lib/api';
 
@@ -11,7 +12,9 @@ function StatusBadge({ status }: { status: Appointment['status'] }) {
     status === 'scheduled'
       ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100'
       : 'bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200';
-  return <span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${styles}`}>{status}</span>;
+  return (
+    <span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${styles}`}>{status}</span>
+  );
 }
 
 export default function AppointmentsPage() {
@@ -62,34 +65,64 @@ export default function AppointmentsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl p-6">
+    <main className="mx-auto max-w-2xl px-6 py-10">
       <Header title="Appointments" user={user} />
 
-      {loading && <p>Loading...</p>}
       {error && <p className="mb-3 text-red-500">{error}</p>}
-      {!loading && !error && appointments.length === 0 && <p>No appointments yet.</p>}
+
+      {/* Loading skeleton: gray pulsing boxes that hold the place of the cards */}
+      {loading && (
+        <div className="space-y-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-24 animate-pulse rounded-xl border border-line bg-surface/60" />
+          ))}
+        </div>
+      )}
+
+      {/* Empty state: friendlier than a plain "No appointments yet." */}
+      {!loading && !error && appointments.length === 0 && (
+        <div className="rounded-xl border border-dashed border-line bg-surface/60 p-10 text-center">
+          <p className="font-medium">No appointments yet</p>
+          <p className="mt-1 text-sm text-muted">
+            {user?.role === 'patient'
+              ? 'Book your first visit with a physician.'
+              : 'Appointments will show up here once patients book them.'}
+          </p>
+          {user?.role === 'patient' && (
+            <Link
+              href="/appointments/new"
+              className="mt-4 inline-block rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition hover:bg-accent-hover"
+            >
+              Book appointment
+            </Link>
+          )}
+        </div>
+      )}
 
       <ul className="space-y-3">
         {appointments.map((a) => (
           <li
             key={a.id}
-            // Canceled appointments are dimmed so the active ones stand out
-            className={`flex items-start justify-between rounded border p-4 ${
+            // Surface color, soft shadow, and a lift on hover. Canceled ones are dimmed.
+            className={`flex items-start justify-between gap-4 rounded-xl border border-line bg-surface p-5 shadow-sm transition hover:shadow-md ${
               a.status === 'cancelled' ? 'opacity-60' : ''
             }`}
           >
             <div>
-              <p className="font-medium">{new Date(a.scheduled_at).toLocaleString()}</p>
+              <p className="font-semibold">{new Date(a.scheduled_at).toLocaleString()}</p>
               <p className="text-sm">
                 {a.patient?.name} with {a.physician?.name}
               </p>
-              <p className="mt-1 flex items-center gap-2 text-sm">
+              <p className="mt-2 flex items-center gap-2 text-sm">
                 <StatusBadge status={a.status} />
-                <span className="opacity-70">{a.reason ?? 'No reason given'}</span>
+                <span className="text-muted">{a.reason ?? 'No reason given'}</span>
               </p>
             </div>
             {a.status === 'scheduled' && (
-              <button onClick={() => handleCancel(a.id)} className="rounded border px-3 py-1 text-sm">
+              <button
+                onClick={() => handleCancel(a.id)}
+                className="shrink-0 rounded-lg border border-line px-3 py-1.5 text-sm transition hover:border-red-400 hover:text-red-500"
+              >
                 Cancel
               </button>
             )}

@@ -68,7 +68,7 @@ export default function NewAppointmentPage() {
             <option value="">Choose a physician</option>
             {physicians.map((p) => (
               <option key={p.id} value={p.id}>
-                Dr. {p.name}
+                {p.name}
               </option>
             ))}
           </select>
